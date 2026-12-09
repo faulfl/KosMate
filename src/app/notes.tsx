@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { KosTheme } from "@/constants/theme";
+import { router } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -11,8 +13,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-
-import { router } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabase";
 
@@ -38,8 +39,16 @@ export default function NotesScreen() {
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
 
+  function handleBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  }
+
   // 1. READ (Ambil data dari tabel yang ada)
-  async function loadNotes() {
+  const loadNotes = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -50,8 +59,9 @@ export default function NotesScreen() {
 
       if (error) throw error;
       setNotes(data ?? []);
-    } catch (error: any) {
-      const msg = error?.message || "Gagal memuat catatan";
+    } catch (error: unknown) {
+      const msg =
+        error instanceof Error ? error.message : "Gagal memuat catatan";
       if (Platform.OS === "web") {
         window.alert("Gagal Memuat Catatan: " + msg);
       } else {
@@ -60,7 +70,7 @@ export default function NotesScreen() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [user]);
 
   // 2. CREATE (Tambah catatan baru)
   async function addNote() {
@@ -101,8 +111,8 @@ export default function NotesScreen() {
         Alert.alert("Berhasil", "Catatan berhasil disimpan.");
       }
       await loadNotes();
-    } catch (error: any) {
-      const msg = error?.message || "Gagal menyimpan";
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "Gagal menyimpan";
       if (Platform.OS === "web") {
         window.alert("Gagal Menyimpan: " + msg);
       } else {
@@ -144,8 +154,8 @@ export default function NotesScreen() {
       }
       setEditingNote(null);
       await loadNotes();
-    } catch (error: any) {
-      const msg = error?.message || "Gagal memperbarui";
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "Gagal memperbarui";
       if (Platform.OS === "web") {
         window.alert("Gagal Memperbarui: " + msg);
       } else {
@@ -159,10 +169,7 @@ export default function NotesScreen() {
   // 4. DELETE (Hapus catatan dari tabel)
   async function executeDelete(id: string) {
     try {
-      const { error } = await supabase
-        .from("notes")
-        .delete()
-        .eq("id", id);
+      const { error } = await supabase.from("notes").delete().eq("id", id);
 
       if (error) {
         console.error("Gagal menghapus:", error);
@@ -181,9 +188,12 @@ export default function NotesScreen() {
       } else {
         Alert.alert("Berhasil", "Catatan berhasil dihapus.");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Kesalahan hapus:", error);
-      const msg = error?.message || "Terjadi kesalahan saat menghapus.";
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat menghapus.";
       if (Platform.OS === "web") {
         window.alert("Terjadi Kesalahan: " + msg);
       } else {
@@ -194,7 +204,9 @@ export default function NotesScreen() {
 
   function confirmDelete(id: string) {
     if (Platform.OS === "web") {
-      const confirmed = window.confirm("Apakah kamu yakin ingin menghapus catatan ini?");
+      const confirmed = window.confirm(
+        "Apakah kamu yakin ingin menghapus catatan ini?",
+      );
       if (confirmed) {
         executeDelete(id);
       }
@@ -216,204 +228,289 @@ export default function NotesScreen() {
   }
 
   useEffect(() => {
-    loadNotes();
+    if (!user) return;
+
+    let active = true;
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("notes")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (!active) return;
+        if (error) throw error;
+        setNotes(data ?? []);
+      } catch (error: unknown) {
+        if (!active) return;
+        const msg =
+          error instanceof Error ? error.message : "Gagal memuat catatan";
+        if (Platform.OS === "web") {
+          window.alert("Gagal Memuat Catatan: " + msg);
+        } else {
+          Alert.alert("Gagal Memuat Catatan", msg);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   return (
-    <View style={styles.container}>
-      <Pressable style={styles.backButton} onPress={() => router.replace("/")}>
-        <Text style={styles.backButtonText}>‹ Kembali</Text>
-      </Pressable>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && styles.pressed,
+          ]}
+          onPress={handleBack}
+        >
+          <Text style={styles.backButtonText}>Kembali</Text>
+        </Pressable>
 
-      <Text style={styles.heading}>Catatan KosMate</Text>
-      <Text style={styles.subtitle}>
-        Simpan catatan kegiatan dan kebutuhan kos kamu.
-      </Text>
+        <Text style={styles.heading}>Catatan KosMate</Text>
+        <Text style={styles.subtitle}>
+          Simpan catatan kegiatan dan kebutuhan kos kamu.
+        </Text>
 
-      {/* Input Tambah */}
-      <TextInput
-        style={styles.input}
-        placeholder="Judul catatan"
-        placeholderTextColor="#888"
-        value={title}
-        onChangeText={setTitle}
-      />
+        {/* Form Tambah Catatan */}
+        <View style={styles.formCard}>
+          <TextInput
+            style={styles.input}
+            placeholder="Judul catatan"
+            placeholderTextColor={KosTheme.colors.textMuted}
+            value={title}
+            onChangeText={setTitle}
+          />
 
-      <TextInput
-        style={[styles.input, styles.textArea]}
-        placeholder="Isi catatan..."
-        placeholderTextColor="#888"
-        value={content}
-        onChangeText={setContent}
-        multiline
-      />
+          <TextInput
+            style={[styles.input, styles.textArea]}
+            placeholder="Isi catatan..."
+            placeholderTextColor={KosTheme.colors.textMuted}
+            value={content}
+            onChangeText={setContent}
+            multiline
+          />
 
-      <Pressable style={styles.button} onPress={addNote} disabled={saving}>
-        {saving ? (
-          <ActivityIndicator color="#0B1220" />
+          <Pressable
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+            onPress={addNote}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator color={KosTheme.colors.primaryText} />
+            ) : (
+              <Text style={styles.buttonText}>Simpan Catatan</Text>
+            )}
+          </Pressable>
+        </View>
+
+        <Text style={styles.sectionTitle}>Daftar Catatan</Text>
+
+        {loading ? (
+          <ActivityIndicator color={KosTheme.colors.primary} />
         ) : (
-          <Text style={styles.buttonText}>+ Simpan Catatan</Text>
-        )}
-      </Pressable>
-
-      <Text style={styles.sectionTitle}>Daftar Catatan</Text>
-
-      {loading ? (
-        <ActivityIndicator color="#DFAF34" />
-      ) : (
-        <FlatList
-          data={notes}
-          keyExtractor={(item) => item.id}
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>Belum ada catatan.</Text>
-          }
-          renderItem={({ item }) => (
-            <View style={styles.noteCard}>
-              <View style={styles.noteHeader}>
-                <Text style={styles.noteTitle}>{item.title}</Text>
-
-                {/* Tombol Aksi Edit & Hapus */}
-                <View style={styles.actionRow}>
-                  <Pressable
-                    onPress={() => {
-                      setEditingNote(item);
-                      setEditTitle(item.title);
-                      setEditContent(item.content ?? "");
-                    }}
-                    style={styles.editBtn}
-                  >
-                    <Text style={styles.editBtnText}>✏️ Edit</Text>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => confirmDelete(item.id)}
-                    style={styles.deleteBtn}
-                  >
-                    <Text style={styles.deleteBtnText}>🗑️ Hapus</Text>
-                  </Pressable>
-                </View>
+          <FlatList
+            data={notes}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+            ListEmptyComponent={
+              <View style={styles.emptyBox}>
+                <Text style={styles.emptyText}>Belum ada catatan.</Text>
               </View>
+            }
+            renderItem={({ item }) => (
+              <View style={styles.noteCard}>
+                <View style={styles.noteHeader}>
+                  <Text style={styles.noteTitle}>{item.title}</Text>
 
-              <Text style={styles.noteContent}>
-                {item.content || "Tidak ada isi catatan."}
-              </Text>
-            </View>
-          )}
-        />
-      )}
+                  {/* Tombol Aksi Edit & Hapus */}
+                  <View style={styles.actionRow}>
+                    <Pressable
+                      onPress={() => {
+                        setEditingNote(item);
+                        setEditTitle(item.title);
+                        setEditContent(item.content ?? "");
+                      }}
+                      style={({ pressed }) => [
+                        styles.editBtn,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={styles.editBtnText}>Edit</Text>
+                    </Pressable>
 
-      {/* Pop-up Modal untuk Edit Catatan */}
-      <Modal visible={!!editingNote} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Edit Catatan</Text>
+                    <Pressable
+                      onPress={() => confirmDelete(item.id)}
+                      style={({ pressed }) => [
+                        styles.deleteBtn,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={styles.deleteBtnText}>Hapus</Text>
+                    </Pressable>
+                  </View>
+                </View>
 
-            <TextInput
-              style={styles.input}
-              placeholder="Judul catatan"
-              placeholderTextColor="#888"
-              value={editTitle}
-              onChangeText={setEditTitle}
-            />
+                <Text style={styles.noteContent}>
+                  {item.content || "Tidak ada isi catatan."}
+                </Text>
+              </View>
+            )}
+          />
+        )}
 
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              placeholder="Isi catatan..."
-              placeholderTextColor="#888"
-              value={editContent}
-              onChangeText={setEditContent}
-              multiline
-            />
+        {/* Pop-up Modal untuk Edit Catatan */}
+        <Modal visible={!!editingNote} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Edit Catatan</Text>
 
-            <View style={styles.modalActionRow}>
-              <Pressable
-                style={[styles.modalBtn, styles.cancelBtn]}
-                onPress={() => setEditingNote(null)}
-              >
-                <Text style={styles.cancelBtnText}>Batal</Text>
-              </Pressable>
+              <TextInput
+                style={styles.input}
+                placeholder="Judul catatan"
+                placeholderTextColor={KosTheme.colors.textMuted}
+                value={editTitle}
+                onChangeText={setEditTitle}
+              />
 
-              <Pressable
-                style={[styles.modalBtn, styles.saveBtn]}
-                onPress={handleUpdateNote}
-                disabled={saving}
-              >
-                <Text style={styles.saveBtnText}>Simpan Perubahan</Text>
-              </Pressable>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Isi catatan..."
+                placeholderTextColor={KosTheme.colors.textMuted}
+                value={editContent}
+                onChangeText={setEditContent}
+                multiline
+              />
+
+              <View style={styles.modalActionRow}>
+                <Pressable
+                  style={[styles.modalBtn, styles.cancelBtn]}
+                  onPress={() => setEditingNote(null)}
+                >
+                  <Text style={styles.cancelBtnText}>Batal</Text>
+                </Pressable>
+
+                <Pressable
+                  style={[styles.modalBtn, styles.saveBtn]}
+                  onPress={handleUpdateNote}
+                  disabled={saving}
+                >
+                  <Text style={styles.saveBtnText}>Simpan Perubahan</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
-        </View>
-      </Modal>
-    </View>
+        </Modal>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: KosTheme.colors.bg,
+  },
   container: {
     flex: 1,
-    backgroundColor: "#0B1220",
-    padding: 24,
-    paddingTop: 55,
+    backgroundColor: KosTheme.colors.bg,
+    paddingHorizontal: KosTheme.spacing.lg,
+    paddingTop: KosTheme.spacing.sm,
   },
   heading: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "bold",
-    color: "#DFAF34",
+    color: KosTheme.colors.primary,
   },
   subtitle: {
-    color: "#FFFFFF",
-    marginTop: 8,
-    marginBottom: 20,
+    color: KosTheme.colors.textMuted,
+    marginTop: 4,
+    marginBottom: KosTheme.spacing.md,
+    fontSize: 14,
+  },
+  formCard: {
+    backgroundColor: KosTheme.colors.surface,
+    borderRadius: KosTheme.radius.md,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: KosTheme.spacing.md,
+    gap: 10,
   },
   input: {
-    backgroundColor: "#FFFFFF",
-    color: "#0B1220",
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 12,
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    color: KosTheme.colors.text,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: 13,
+    borderRadius: KosTheme.radius.sm,
+    fontSize: 14,
   },
   textArea: {
-    height: 80,
+    height: 82,
     textAlignVertical: "top",
   },
   button: {
-    backgroundColor: "#DFAF34",
+    backgroundColor: KosTheme.colors.primary,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: KosTheme.radius.sm,
     alignItems: "center",
   },
   buttonText: {
-    color: "#0B1220",
+    color: KosTheme.colors.primaryText,
     fontWeight: "bold",
+    fontSize: 15,
   },
   sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 20,
+    color: KosTheme.colors.text,
+    fontSize: 18,
     fontWeight: "bold",
-    marginTop: 24,
-    marginBottom: 12,
+    marginTop: KosTheme.spacing.lg,
+    marginBottom: KosTheme.spacing.sm,
+  },
+  listContent: {
+    paddingBottom: 28,
+    gap: 10,
+  },
+  emptyBox: {
+    backgroundColor: KosTheme.colors.surface,
+    borderRadius: KosTheme.radius.md,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: KosTheme.spacing.lg,
+    alignItems: "center",
   },
   emptyText: {
-    color: "#AAAAAA",
+    color: KosTheme.colors.textMuted,
     textAlign: "center",
-    marginTop: 15,
+    fontSize: 14,
   },
   noteCard: {
-    backgroundColor: "#1C293D",
-    padding: 16,
-    borderRadius: 10,
-    marginBottom: 12,
+    backgroundColor: KosTheme.colors.surface,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: KosTheme.spacing.md,
+    borderRadius: KosTheme.radius.md,
+    gap: 8,
   },
   noteHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    gap: 10,
   },
   noteTitle: {
-    color: "#DFAF34",
+    color: KosTheme.colors.primary,
     fontWeight: "bold",
-    fontSize: 17,
+    fontSize: 16,
     flex: 1,
   },
   actionRow: {
@@ -421,84 +518,97 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   editBtn: {
-    backgroundColor: "#374151",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: KosTheme.radius.sm,
   },
   editBtnText: {
-    color: "#93C5FD",
+    color: KosTheme.colors.text,
     fontSize: 12,
+    fontWeight: "600",
   },
   deleteBtn: {
-    backgroundColor: "#374151",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    backgroundColor: KosTheme.colors.dangerSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: KosTheme.radius.sm,
   },
   deleteBtnText: {
-    color: "#F87171",
+    color: KosTheme.colors.danger,
     fontSize: 12,
+    fontWeight: "600",
   },
   noteContent: {
-    color: "#CBD5E1",
+    color: KosTheme.colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
   },
   backButton: {
     alignSelf: "flex-start",
-    marginBottom: 16,
+    marginBottom: KosTheme.spacing.sm,
     paddingVertical: 8,
     paddingHorizontal: 14,
-    backgroundColor: "#1C293D",
-    borderRadius: 8,
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    borderRadius: KosTheme.radius.sm,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
   },
   backButtonText: {
-    color: "#DFAF34",
+    color: KosTheme.colors.primary,
     fontSize: 15,
     fontWeight: "bold",
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "rgba(0,0,0,0.72)",
     justifyContent: "center",
     padding: 20,
   },
   modalContent: {
-    backgroundColor: "#111827",
+    backgroundColor: KosTheme.colors.surface,
     padding: 20,
-    borderRadius: 14,
+    borderRadius: KosTheme.radius.lg,
     borderWidth: 1,
-    borderColor: "#374151",
+    borderColor: KosTheme.colors.border,
+    gap: 12,
   },
   modalTitle: {
-    color: "#DFAF34",
+    color: KosTheme.colors.primary,
     fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 16,
+    marginBottom: 4,
   },
   modalActionRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
     gap: 12,
-    marginTop: 8,
+    marginTop: 4,
   },
   modalBtn: {
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: KosTheme.radius.sm,
   },
   cancelBtn: {
-    backgroundColor: "#374151",
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
   },
   cancelBtnText: {
-    color: "#FFFFFF",
+    color: KosTheme.colors.text,
+    fontWeight: "600",
   },
   saveBtn: {
-    backgroundColor: "#DFAF34",
+    backgroundColor: KosTheme.colors.primary,
   },
   saveBtnText: {
-    color: "#0B1220",
+    color: KosTheme.colors.primaryText,
     fontWeight: "bold",
+  },
+  pressed: {
+    opacity: 0.8,
   },
 });

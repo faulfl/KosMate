@@ -18,38 +18,48 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   async function handleRegister() {
-    if (!email.trim() || !password) {
+    const cleanEmail = email.trim();
+    const cleanPassword = password.trim();
+
+    if (!cleanEmail || !cleanPassword) {
       Alert.alert('Perhatian', 'Email dan password wajib diisi.');
       return;
     }
 
-    if (password.length < 6) {
+    if (cleanPassword.length < 6) {
       Alert.alert('Perhatian', 'Password minimal 6 karakter.');
       return;
     }
 
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password: cleanPassword,
+      });
 
-    setLoading(false);
+      if (error) {
+        Alert.alert('Registrasi Gagal', error.message);
+        return;
+      }
 
-    if (error) {
-      Alert.alert('Registrasi Gagal', error.message);
-      return;
-    }
-
-    if (data.session) {
-      router.replace('/');
-    } else {
+      if (data.session) {
+        router.replace('/');
+      } else {
+        Alert.alert(
+          'Registrasi Berhasil',
+          'Silakan periksa email jika konfirmasi akun masih diwajibkan.'
+        );
+        router.replace('/(auth)/login');
+      }
+    } catch (err) {
       Alert.alert(
-        'Registrasi Berhasil',
-        'Silakan periksa email jika konfirmasi akun masih diwajibkan.'
+        'Kesalahan Jaringan',
+        err instanceof Error ? err.message : 'Gagal terhubung ke server.'
       );
-      router.replace('/(auth)/login');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -66,6 +76,7 @@ export default function RegisterScreen() {
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
+        autoCorrect={false}
       />
 
       <Text style={styles.label}>Password</Text>

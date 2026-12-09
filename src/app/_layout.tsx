@@ -1,7 +1,9 @@
 import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AuthProvider, useAuth } from "../../contexts/AuthContext";
+import { KosTheme } from "../constants/theme";
 
 function AuthGuard() {
   const { session, isLoading } = useAuth();
@@ -24,7 +26,7 @@ function AuthGuard() {
   if (isLoading) {
     return (
       <View style={styles.splashContainer}>
-        <ActivityIndicator size="large" color="#DFAF34" />
+        <ActivityIndicator size="large" color={KosTheme.colors.primary} />
       </View>
     );
   }
@@ -33,9 +35,10 @@ function AuthGuard() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="index" />
-      <Stack.Screen name="activity" />
-      <Stack.Screen name="explore" />
       <Stack.Screen name="food" />
+      <Stack.Screen name="food-detail" />
+      <Stack.Screen name="shopping" />
+      <Stack.Screen name="shop-detail" />
       <Stack.Screen name="notes" />
     </Stack>
   );
@@ -44,6 +47,7 @@ function AuthGuard() {
 export default function RootLayout() {
   return (
     <AuthProvider>
+      <StatusBar style="light" />
       <AuthGuard />
     </AuthProvider>
   );
@@ -52,7 +56,7 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   splashContainer: {
     flex: 1,
-    backgroundColor: "#0B1220",
+    backgroundColor: KosTheme.colors.bg,
     justifyContent: "center",
     alignItems: "center",
   },

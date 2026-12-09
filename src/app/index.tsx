@@ -1,88 +1,72 @@
-import { useRouter } from "expo-router";
-import { useRef } from "react";
+import { KosTheme } from "@/constants/theme";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
-  Dimensions,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
-
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../lib/supabase";
 
-const screenHeight = Dimensions.get("window").height;
-
-// Type
-type Activity = {
-  title: string;
-  description: string;
-  icon: string;
-};
-
-// Array of Objects
-const activities: Activity[] = [
-  {
-    title: "Belanja",
-    description: "Catat dan kelola kebutuhan belanja anak kos.",
-    icon: "🛒",
-  },
-  {
-    title: "Bersih-bersih",
-    description: "Atur aktivitas kebersihan kamar dan tempat kos.",
-    icon: "🧹",
-  },
-  {
-    title: "Bayar Kos",
-    description: "Catat dan ingat pembayaran kos setiap bulan.",
-    icon: "💳",
-  },
-];
-
-// Custom Function
-function ActivityCard({
-  activity,
-  onPress,
-}: {
-  activity: Activity;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.activityCard,
-        pressed && styles.cardPressed,
-      ]}
-    >
-      <View style={styles.iconBox}>
-        <Text style={styles.icon}>{activity.icon}</Text>
-      </View>
-
-      <View style={styles.activityInfo}>
-        <Text style={styles.activityTitle}>{activity.title}</Text>
-
-        <Text style={styles.activityDescription}>{activity.description}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
 export default function HomeScreen() {
-  const scrollViewRef = useRef<ScrollView>(null);
   const router = useRouter();
+  const { user } = useAuth();
 
-  // Fungsi Logout (Modul 4)
+  const [notesCount, setNotesCount] = useState<number | null>(null);
+  const [foodsCount, setFoodsCount] = useState<number | null>(null);
+  const [shopsCount, setShopsCount] = useState<number | null>(null);
+  const [loadingSummary, setLoadingSummary] = useState(true);
+
+  const displayName = user?.email ? user.email.split("@")[0] : "Anak Kos";
+
+  const loadSummary = useCallback(async () => {
+    setLoadingSummary(true);
+    try {
+      const [notesRes, foodsRes, shopsRes] = await Promise.all([
+        user
+          ? supabase
+              .from("notes")
+              .select("id", { count: "exact", head: true })
+              .eq("user_id", user.id)
+          : Promise.resolve({ count: 0, error: null }),
+        supabase
+          .from("food_places")
+          .select("id", { count: "exact", head: true }),
+        supabase
+          .from("shopping_places")
+          .select("id", { count: "exact", head: true }),
+      ]);
+
+      setNotesCount(notesRes.error ? 0 : (notesRes.count ?? 0));
+      setFoodsCount(foodsRes.error ? 0 : (foodsRes.count ?? 0));
+      setShopsCount(shopsRes.error ? 0 : (shopsRes.count ?? 0));
+    } catch (error) {
+      console.error("Gagal memuat ringkasan beranda:", error);
+    } finally {
+      setLoadingSummary(false);
+    }
+  }, [user]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadSummary();
+    }, [loadSummary]),
+  );
+
+  // Fungsi Logout
   async function handleLogout() {
     if (Platform.OS === "web") {
       const confirmed = window.confirm(
         "Apakah kamu yakin ingin keluar dari akun?",
       );
-
       if (!confirmed) return;
-
       await processLogout();
       return;
     }
@@ -91,24 +75,15 @@ export default function HomeScreen() {
       "Konfirmasi Logout",
       "Apakah kamu yakin ingin keluar dari akun?",
       [
-        {
-          text: "Batal",
-          style: "cancel",
-        },
-        {
-          text: "Keluar",
-          style: "destructive",
-          onPress: processLogout,
-        },
+        { text: "Batal", style: "cancel" },
+        { text: "Keluar", style: "destructive", onPress: processLogout },
       ],
     );
   }
 
-  // Proses Logout Supabase
   async function processLogout() {
     try {
       const { error } = await supabase.auth.signOut();
-
       if (error) {
         if (Platform.OS === "web") {
           window.alert("Logout gagal: " + error.message);
@@ -121,456 +96,379 @@ export default function HomeScreen() {
     }
   }
 
-  // Custom Function untuk scroll
-  function handleStart() {
-    scrollViewRef.current?.scrollTo({
-      y: screenHeight,
-      animated: true,
-    });
-  }
-
   return (
-    <ScrollView
-      ref={scrollViewRef}
-      style={styles.container}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* HERO */}
-      <View style={styles.hero}>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* HEADER */}
         <View style={styles.header}>
-          <Text style={styles.logo}>KosMate</Text>
+          <View>
+            <Text style={styles.logo}>KosMate</Text>
+            <Text style={styles.logoSubtitle}>Asisten Harian Anak Kos</Text>
+          </View>
 
           <Pressable
             onPress={handleLogout}
             style={({ pressed }) => [
               styles.logoutButton,
-              pressed && styles.buttonPressed,
+              pressed && styles.pressed,
             ]}
           >
             <Text style={styles.logoutText}>Keluar</Text>
           </Pressable>
         </View>
 
-        <View style={styles.heroCenter}>
-          <Text style={styles.heroTitle}>
-            Kelola Kehidupan Kos
-            {"\n"}
-            Jadi Lebih Mudah
+        {/* KARTU SAPAAN & RINGKASAN */}
+        <View style={styles.summaryCard}>
+          <Text style={styles.greetingTitle}>Halo, {displayName}</Text>
+          <Text style={styles.greetingSubtitle}>
+            Pantau catatan kos dan temukan kuliner hemat sekitar kampus dalam
+            satu tempat.
           </Text>
 
-          <Text style={styles.heroDescription}>
-            Kelola kebutuhan, aktivitas, dan pembayaran
-            {"\n"}
-            kos dalam satu aplikasi.
-          </Text>
+          <View style={styles.statsRow}>
+            <Pressable
+              onPress={() => router.push("/notes")}
+              style={({ pressed }) => [
+                styles.statBox,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.statLabel}>Catatan</Text>
+              {loadingSummary ? (
+                <ActivityIndicator
+                  size="small"
+                  color={KosTheme.colors.primary}
+                  style={styles.statLoader}
+                />
+              ) : (
+                <Text style={styles.statValue}>{notesCount ?? 0}</Text>
+              )}
+            </Pressable>
 
+            <Pressable
+              onPress={() => router.push("/food")}
+              style={({ pressed }) => [
+                styles.statBox,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.statLabel}>Kuliner</Text>
+              {loadingSummary ? (
+                <ActivityIndicator
+                  size="small"
+                  color={KosTheme.colors.accent}
+                  style={styles.statLoader}
+                />
+              ) : (
+                <Text style={[styles.statValue, styles.statValueAccent]}>
+                  {foodsCount ?? 0}
+                </Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/shopping")}
+              style={({ pressed }) => [
+                styles.statBox,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.statLabel}>Belanja</Text>
+              {loadingSummary ? (
+                <ActivityIndicator
+                  size="small"
+                  color={KosTheme.colors.primary}
+                  style={styles.statLoader}
+                />
+              ) : (
+                <Text style={styles.statValue}>{shopsCount ?? 0}</Text>
+              )}
+            </Pressable>
+          </View>
+        </View>
+
+        {/* MENU UTAMA */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Menu Utama</Text>
+          <Text style={styles.sectionSubtitle}>
+            Pilih layanan yang ingin kamu gunakan hari ini.
+          </Text>
+        </View>
+
+        <View style={styles.menuList}>
           <Pressable
-            onPress={handleStart}
+            onPress={() => router.push("/food")}
             style={({ pressed }) => [
-              styles.button,
-              pressed && styles.buttonPressed,
+              styles.menuCard,
+              pressed && styles.cardPressed,
             ]}
           >
-            <Text style={styles.buttonText}>Mulai Kelola</Text>
+            <View style={[styles.menuIconBox, styles.menuIconAccent]}>
+              <Text style={styles.menuIcon}>🍜</Text>
+            </View>
+
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>Kuliner Mahasiswa</Text>
+              <Text style={styles.menuDescription}>
+                Cari makanan hemat dan lihat detail tempat kuliner sekitar kos.
+              </Text>
+            </View>
+
+            <Text style={styles.menuArrow}>›</Text>
           </Pressable>
-        </View>
-      </View>
 
-      {/* CONTENT */}
-      <View style={styles.content}>
-        <Text style={styles.contentTitle}>Kelola Kebutuhanmu</Text>
+          <Pressable
+            onPress={() => router.push("/shopping")}
+            style={({ pressed }) => [
+              styles.menuCard,
+              pressed && styles.cardPressed,
+            ]}
+          >
+            <View style={[styles.menuIconBox, styles.menuIconPrimary]}>
+              <Text style={styles.menuIcon}>🛒</Text>
+            </View>
 
-        <Text style={styles.contentDescription}>
-          Pilih aktivitas yang ingin kamu kelola.
-        </Text>
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>Belanja Kebutuhan Mahasiswa</Text>
+              <Text style={styles.menuDescription}>
+                Temukan swalayan, minimarket, dan toko kebutuhan kos sekitar
+                kampus.
+              </Text>
+            </View>
 
-        <View style={styles.activityList}>
-          {activities.map((activity, index) => (
-            <ActivityCard
-              key={index}
-              activity={activity}
-              onPress={() =>
-                router.push({
-                  pathname: "/activity",
-                  params: {
-                    title: activity.title,
-                    description: activity.description,
-                    icon: activity.icon,
-                  },
-                })
-              }
-            />
-          ))}
-        </View>
-
-        {/* CATATAN KOSMATE */}
-        <View style={styles.notesSection}>
-          <Text style={styles.notesTitle}>Catatan Pribadi</Text>
-
-          <Text style={styles.notesDescription}>
-            Simpan catatan penting kebutuhan dan kegiatan kosmu.
-          </Text>
+            <Text style={styles.menuArrow}>›</Text>
+          </Pressable>
 
           <Pressable
             onPress={() => router.push("/notes")}
             style={({ pressed }) => [
-              styles.notesButton,
+              styles.menuCard,
               pressed && styles.cardPressed,
             ]}
           >
-            <Text style={styles.notesIcon}>📝</Text>
+            <View style={[styles.menuIconBox, styles.menuIconPrimary]}>
+              <Text style={styles.menuIcon}>📝</Text>
+            </View>
 
-            <View style={styles.notesInfo}>
-              <Text style={styles.notesButtonTitle}>Catatan Saya</Text>
-
-              <Text style={styles.notesButtonDescription}>
-                Lihat dan kelola catatan pribadi
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>Catatan Pribadi</Text>
+              <Text style={styles.menuDescription}>
+                Kelola daftar kebutuhan, pengingat, dan catatan harian kos.
               </Text>
             </View>
 
-            <Text style={styles.notesArrow}>›</Text>
+            <Text style={styles.menuArrow}>›</Text>
           </Pressable>
         </View>
 
-        {/* MAKANAN VIRAL */}
-        <View style={styles.foodSection}>
-          <Text style={styles.foodTitle}>Kuliner Mahasiswa</Text>
-
-          <Text style={styles.foodDescription}>
-            Temukan rekomendasi makanan viral di sekitar kampus.
+        {/* KARTU INFO / MODUL 5 READINESS */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoBadge}>
+            <Text style={styles.infoBadgeText}>SIAP MODUL 5</Text>
+          </View>
+          <Text style={styles.infoTitle}>Fitur Perangkat Aktif (Modul 5)</Text>
+          <Text style={styles.infoDescription}>
+            Deteksi lokasi anak kos terdekat serta integrasi fitur perangkat
+            native akan ditambahkan pada tahap pengembangan berikutnya.
           </Text>
-
-          <Pressable
-            onPress={() => router.push("/food")}
-            style={({ pressed }) => [
-              styles.foodButton,
-              pressed && styles.cardPressed,
-            ]}
-          >
-            <Text style={styles.foodIcon}>🍜</Text>
-
-            <View style={styles.foodInfo}>
-              <Text style={styles.foodButtonTitle}>Makanan Viral</Text>
-
-              <Text style={styles.foodButtonDescription}>
-                Lihat rekomendasi kuliner mahasiswa
-              </Text>
-            </View>
-
-            <Text style={styles.foodArrow}>›</Text>
-          </Pressable>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-// STYLES
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: KosTheme.colors.bg,
+  },
   container: {
     flex: 1,
-    backgroundColor: "#0B1220",
+    backgroundColor: KosTheme.colors.bg,
   },
-
-  // HEADER
+  scrollContent: {
+    padding: KosTheme.spacing.lg,
+    paddingBottom: 36,
+    gap: KosTheme.spacing.lg,
+  },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-
-  logoutButton: {
-    backgroundColor: "#DFAF34",
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-  },
-
-  logoutText: {
-    color: "#0B1220",
-    fontWeight: "bold",
-    fontSize: 14,
-  },
-
-  // HERO
-  hero: {
-    minHeight: screenHeight,
-    backgroundColor: "#0B1220",
-    paddingHorizontal: 24,
-    paddingTop: 55,
-  },
-
   logo: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#DFAF34",
+    color: KosTheme.colors.primary,
   },
-
-  heroCenter: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingBottom: 80,
+  logoSubtitle: {
+    fontSize: 13,
+    color: KosTheme.colors.textMuted,
+    marginTop: 2,
   },
-
-  heroTitle: {
-    fontSize: 42,
-    lineHeight: 50,
+  logoutButton: {
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
+    borderRadius: KosTheme.radius.sm,
+  },
+  logoutText: {
+    color: KosTheme.colors.primary,
     fontWeight: "bold",
-    color: "#FFFFFF",
-    textAlign: "center",
+    fontSize: 14,
   },
-
-  heroDescription: {
-    marginTop: 24,
-    fontSize: 16,
-    lineHeight: 25,
-    color: "#CBD5E1",
-    textAlign: "center",
+  summaryCard: {
+    backgroundColor: KosTheme.colors.surface,
+    borderRadius: KosTheme.radius.lg,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: KosTheme.spacing.lg,
   },
-
-  button: {
-    marginTop: 32,
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    backgroundColor: "#DFAF34",
-    borderRadius: 10,
-  },
-
-  buttonPressed: {
-    opacity: 0.7,
-  },
-
-  buttonText: {
-    color: "#0B1220",
-    fontSize: 16,
+  greetingTitle: {
+    fontSize: 22,
     fontWeight: "bold",
+    color: KosTheme.colors.text,
   },
-
-  // CONTENT
-  content: {
-    minHeight: screenHeight,
-    paddingHorizontal: 24,
-    paddingTop: 70,
-    paddingBottom: 60,
-    backgroundColor: "#0B1220",
-  },
-
-  contentTitle: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#FFFFFF",
-    textAlign: "center",
-  },
-
-  contentDescription: {
-    marginTop: 10,
-    marginBottom: 35,
-    fontSize: 15,
-    color: "#CBD5E1",
-    textAlign: "center",
-  },
-
-  activityList: {
-    gap: 15,
-  },
-
-  // CARD AKTIVITAS
-  activityCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#111827",
-    borderRadius: 14,
-    padding: 20,
-  },
-
-  cardPressed: {
-    opacity: 0.7,
-  },
-
-  iconBox: {
-    width: 55,
-    height: 55,
-    borderRadius: 12,
-    backgroundColor: "#0F7476",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 16,
-  },
-
-  icon: {
-    fontSize: 27,
-  },
-
-  activityInfo: {
-    flex: 1,
-  },
-
-  activityTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#FFFFFF",
-    marginBottom: 5,
-  },
-
-  activityDescription: {
+  greetingSubtitle: {
+    marginTop: 6,
     fontSize: 14,
     lineHeight: 20,
-    color: "#CBD5E1",
+    color: KosTheme.colors.textMuted,
   },
-
-  // CATATAN KOSMATE
-  notesSection: {
-    marginTop: 35,
-  },
-
-  notesTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#FFFFFF",
-  },
-
-  notesDescription: {
-    fontSize: 14,
-    color: "#CBD5E1",
-    marginTop: 8,
-    marginBottom: 18,
-  },
-
-  notesButton: {
+  statsRow: {
     flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#111827",
-    borderRadius: 14,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "#DFAF34",
+    gap: KosTheme.spacing.sm,
+    marginTop: KosTheme.spacing.md,
   },
-
-  notesIcon: {
-    fontSize: 32,
-    marginRight: 16,
-  },
-
-  notesInfo: {
+  statBox: {
     flex: 1,
-  },
-
-  notesButtonTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#DFAF34",
-    marginBottom: 5,
-  },
-
-  notesButtonDescription: {
-    fontSize: 13,
-    color: "#CBD5E1",
-  },
-
-  notesArrow: {
-    fontSize: 28,
-    color: "#DFAF34",
-  },
-
-  // MAKANAN VIRAL
-  foodSection: {
-    marginTop: 35,
-  },
-
-  foodTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#FFFFFF",
-  },
-
-  foodDescription: {
-    fontSize: 14,
-    color: "#CBD5E1",
-    marginTop: 8,
-    marginBottom: 18,
-  },
-
-  foodButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#111827",
-    borderRadius: 14,
-    padding: 20,
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    borderRadius: KosTheme.radius.md,
     borderWidth: 1,
-    borderColor: "#DFAF34",
+    borderColor: KosTheme.colors.border,
+    padding: 12,
   },
-
-  foodIcon: {
-    fontSize: 32,
-    marginRight: 16,
-  },
-
-  foodInfo: {
-    flex: 1,
-  },
-
-  foodButtonTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#DFAF34",
-    marginBottom: 5,
-  },
-
-  foodButtonDescription: {
-    fontSize: 13,
-    color: "#CBD5E1",
-  },
-
-  foodArrow: {
-    fontSize: 28,
-    color: "#DFAF34",
-  },
-
-  laundryPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-
-  laundryPillSafe: {
-    backgroundColor: "rgba(16, 185, 129, 0.12)",
-    borderColor: "rgba(16, 185, 129, 0.3)",
-  },
-
-  laundryPillWarning: {
-    backgroundColor: "rgba(245, 158, 11, 0.12)",
-    borderColor: "rgba(245, 158, 11, 0.3)",
-  },
-
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 6,
-  },
-
-  statusDotSafe: {
-    backgroundColor: "#10B981",
-  },
-
-  statusDotWarning: {
-    backgroundColor: "#F59E0B",
-  },
-
-  laundryPillText: {
+  statLabel: {
     fontSize: 12,
+    color: KosTheme.colors.textMuted,
     fontWeight: "600",
   },
-
-  laundryTextSafe: {
-    color: "#34D399",
+  statValue: {
+    marginTop: 6,
+    fontSize: 24,
+    fontWeight: "bold",
+    color: KosTheme.colors.primary,
   },
-
-  laundryTextWarning: {
-    color: "#FBBF24",
+  statValueAccent: {
+    color: KosTheme.colors.accent,
+  },
+  statLoader: {
+    marginTop: 10,
+    alignSelf: "flex-start",
+  },
+  sectionHeader: {
+    gap: 4,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: KosTheme.colors.text,
+  },
+  sectionSubtitle: {
+    fontSize: 13,
+    color: KosTheme.colors.textMuted,
+  },
+  menuList: {
+    gap: KosTheme.spacing.sm,
+  },
+  menuCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: KosTheme.colors.surface,
+    borderRadius: KosTheme.radius.md,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: KosTheme.spacing.md,
+    gap: 14,
+  },
+  menuIconBox: {
+    width: 50,
+    height: 50,
+    borderRadius: KosTheme.radius.md,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  menuIconPrimary: {
+    backgroundColor: KosTheme.colors.primarySoft,
+  },
+  menuIconAccent: {
+    backgroundColor: KosTheme.colors.accentSoft,
+  },
+  menuIcon: {
+    fontSize: 24,
+  },
+  menuInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  menuTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: KosTheme.colors.text,
+  },
+  menuDescription: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: KosTheme.colors.textMuted,
+  },
+  menuArrow: {
+    fontSize: 24,
+    color: KosTheme.colors.primary,
+    fontWeight: "bold",
+  },
+  infoCard: {
+    backgroundColor: KosTheme.colors.surface,
+    borderRadius: KosTheme.radius.md,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.border,
+    padding: KosTheme.spacing.md,
+    gap: 6,
+  },
+  infoBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: KosTheme.colors.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: KosTheme.radius.pill,
+  },
+  infoBadgeText: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: KosTheme.colors.primary,
+    letterSpacing: 0.5,
+  },
+  infoTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: KosTheme.colors.text,
+    marginTop: 2,
+  },
+  infoDescription: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: KosTheme.colors.textMuted,
+  },
+  pressed: {
+    opacity: 0.8,
+  },
+  cardPressed: {
+    opacity: 0.85,
+    borderColor: KosTheme.colors.primary,
   },
 });
