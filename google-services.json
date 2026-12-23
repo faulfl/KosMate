@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "911033267051",
+    "project_id": "kosmate-84cdf",
+    "storage_bucket": "kosmate-84cdf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:911033267051:android:98e7087995fc4b73de522e",
+        "android_client_info": {
+          "package_name": "com.kosmate.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmXD2d0a_8m_st_rjlq2nDBxmbqUZ1JH8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

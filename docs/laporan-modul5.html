@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokumentasi Alur Logika Kode Modul 5 — KosMate</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm 13mm 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 9pt;
+      line-height: 1.42;
+      color: #1e293b;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 100%;
+      position: relative;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .page:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    /* Header & Footer Bar per Halaman Konten */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0b1220;
+      padding-bottom: 4px;
+      margin-bottom: 9px;
+      font-size: 8pt;
+      color: #475569;
+    }
+
+    .page-header .brand {
+      font-weight: 700;
+      color: #0b1220;
+      letter-spacing: 0.4px;
+    }
+
+    .page-header .tag {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    h1.section-title {
+      font-size: 13.5pt;
+      color: #0b1220;
+      margin-bottom: 3px;
+      border-left: 4px solid #b8891e;
+      padding-left: 9px;
+    }
+
+    p.section-lead {
+      font-size: 8.8pt;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 10.2pt;
+      color: #0f766e;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    h3 {
+      font-size: 9.2pt;
+      color: #0b1220;
+      margin-top: 5px;
+      margin-bottom: 2px;
+    }
+
+    p {
+      margin-bottom: 5px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    li {
+      margin-bottom: 2px;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 8pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.5px 3.5px;
+      border-radius: 3px;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    pre {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 7.4pt;
+      line-height: 1.28;
+      background: #0b1220;
+      color: #e2e8f0;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border-left: 3px solid #dfaf34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 3px;
+      margin-bottom: 6px;
+      break-inside: avoid;
+    }
+
+    .pre-label {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #b8891e;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 5px;
+      margin-bottom: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 3px;
+      margin-bottom: 7px;
+      font-size: 8.1pt;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #0b1220;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+      break-inside: avoid;
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 8px 10px;
+      break-inside: avoid;
+    }
+
+    .card-accent {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-left: 4px solid #0f766e;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      break-inside: avoid;
+    }
+
+    .card-gold {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #b8891e;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      break-inside: avoid;
+    }
+
+    .psd-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 7.6pt;
+      line-height: 1.34;
+      border-top: 3px solid #dfaf34;
+      margin-bottom: 6px;
+      break-inside: avoid;
+    }
+
+    .psd-box .psd-head {
+      color: #dfaf34;
+      font-weight: 700;
+    }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      padding: 5px;
+      margin-top: 3px;
+      margin-bottom: 6px;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .diagram-caption {
+      font-size: 8pt;
+      color: #475569;
+      font-style: italic;
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 7.8pt;
+      font-weight: 700;
+    }
+
+    .badge-pass {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .badge-module {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-ext {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    /* Cover Page Styling */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 262mm;
+      border: 2px solid #0b1220;
+      border-radius: 10px;
+      padding: 18mm 14mm 14mm 14mm;
+      background: linear-gradient(180deg, #0b1220 0%, #0b1220 34%, #ffffff 34%, #ffffff 100%);
+    }
+
+    .cover-top {
+      color: #f8fafc;
+    }
+
+    .cover-pill {
+      display: inline-block;
+      background: rgba(223, 175, 52, 0.18);
+      color: #dfaf34;
+      border: 1px solid #dfaf34;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .cover-title {
+      font-size: 21pt;
+      font-weight: 800;
+      line-height: 1.22;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .cover-subtitle {
+      font-size: 11.5pt;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .cover-mid {
+      margin-top: 14mm;
+    }
+
+    .cover-app-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #b8891e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .cover-app-name {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #0b1220;
+      margin-bottom: 4px;
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cover-meta-item {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .cover-meta-label {
+      font-size: 7.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .cover-meta-value {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #0b1220;
+    }
+
+    .cover-bottom {
+      border-top: 2px solid #e2e8f0;
+      padding-top: 10px;
+      text-align: center;
+      color: #334155;
+    }
+
+    .cover-inst {
+      font-size: 10.5pt;
+      font-weight: 800;
+      color: #0b1220;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HALAMAN 1: COVER ==================== -->
+  <section class="page">
+    <div class="cover">
+      <div class="cover-top">
+        <div class="cover-pill">LAPORAN TUGAS PEKAN DEMO • MODUL 5</div>
+        <div class="cover-title">DOKUMENTASI ALUR LOGIKA KODE<br />NATIVE DEVICE ACCESS</div>
+        <div class="cover-subtitle">
+          Implementasi Akses Lokasi GPS (<strong style="color: #dfaf34; white-space: nowrap;">expo-location</strong>) dan Sensor Akselerometer
+          (<strong style="color: #dfaf34; white-space: nowrap;">expo-sensors</strong>) pada Aplikasi Mobile <strong>KosMate</strong>
+        </div>
+      </div>
+
+      <div class="cover-mid">
+        <div class="cover-app-card">
+          <div class="cover-app-name">Proyek Aplikasi: KosMate</div>
+          <p style="margin-bottom: 0; color: #334155;">
+            Aplikasi asisten harian anak kos berbasis <strong>React Native + Expo (SDK 58)</strong>
+            dan TypeScript. Pada Modul 5 ini, aplikasi diintegrasikan dengan dua fitur perangkat native:
+            deteksi koordinat &amp; pengurutan kuliner terdekat (<code>expo-location</code>) serta
+            pengacakan rekomendasi kuliner dengan goyangan perangkat (<code>expo-sensors</code>).
+          </p>
+        </div>
+
+        <div class="cover-meta-grid">
+          <div class="cover-meta-item">
+            <div class="cover-meta-label">Library Dalam Modul</div>
+            <div class="cover-meta-value">expo-location (~58.x)</div>
+          </div>
+          <div class="cover-meta-item">
+            <div class="cover-meta-label">Library Luar Modul</div>
+            <div class="cover-meta-value">expo-sensors (Accelerometer)</div>
+          </div>
+          <div class="cover-meta-item">
+            <div class="cover-meta-label">Platform &amp; Runtime</div>
+            <div class="cover-meta-value">Expo SDK 58 • Expo Go</div>
+          </div>
+          <div class="cover-meta-item">
+            <div class="cover-meta-label">Mata Kuliah</div>
+            <div class="cover-meta-value">Pemrograman Mobile</div>
+          </div>
+        </div>
+
+        <h3>Identitas Kelompok</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 10%;">No</th>
+              <th style="width: 48%;">Nama Anggota</th>
+              <th style="width: 24%;">NIM</th>
+              <th style="width: 18%;">Kelas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>[Nama Anggota 1]</td>
+              <td>[NIM Anggota 1]</td>
+              <td>[Kelas]</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>[Nama Anggota 2]</td>
+              <td>[NIM Anggota 2]</td>
+              <td>[Kelas]</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>[Nama Anggota 3]</td>
+              <td>[NIM Anggota 3]</td>
+              <td>[Kelas]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cover-bottom">
+        <div class="cover-inst">LABORATORIUM INFORMATIKA</div>
+        <div style="font-size: 9.5pt; color: #475569;">Universitas Muhammadiyah Malang • 2026</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN 2: RINGKASAN & ARSITEKTUR ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 2</span>
+    </div>
+
+    <h1 class="section-title">1. Ringkasan Implementasi &amp; Arsitektur Modul 5</h1>
+    <p class="section-lead">
+      Pemetaan pemenuhan kriteria penilaian Tugas Pekan Demo Modul 5, struktur file yang terlibat, serta
+      arsitektur komunikasi antara JavaScript/TypeScript dan perangkat keras melalui Expo Native API.
+    </p>
+
+    <h2>1.1 Pemetaan Kriteria Penilaian Tugas Pekan Demo</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 26%;">Kriteria Modul 5</th>
+          <th style="width: 24%;">Library / Komponen</th>
+          <th style="width: 50%;">Implementasi Nyata di KosMate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-module">Dalam Modul (10%)</span><br />Library Expo Device Access dari Modul</td>
+          <td><code>expo-location</code></td>
+          <td>
+            Meminta izin lokasi foreground, mengambil koordinat GPS (<code>latitude</code>, <code>longitude</code>,
+            <code>accuracy</code>), menerjemahkan alamat via <code>reverseGeocodeAsync</code>, menghitung jarak
+            Haversine, dan mengurutkan daftar kuliner dari jarak terdekat di <code>src/app/food.tsx</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-ext">Luar Modul (10%)</span><br />Library Expo Device Access Lainnya</td>
+          <td><code>expo-sensors</code><br />(<code>Accelerometer</code>)</td>
+          <td>
+            Mengecek ketersediaan sensor (<code>isAvailableAsync</code>), membaca percepatan 3 sumbu
+            <code>(x, y, z)</code> tiap 150 ms, mendeteksi goyangan HP untuk mengacak kuliner rekomendasi
+            dengan cooldown 1,5 detik, serta melepas listener saat unmount.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>1.2 Peta File Khusus Modul 5</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">File Proyek</th>
+          <th style="width: 72%;">Peran dalam Alur Logika Modul 5</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>src/services/foodService.ts</code></td>
+          <td>Menambahkan field opsional <code>latitude: number | null</code> dan <code>longitude: number | null</code> pada type <code>FoodPlace</code> agar data kuliner dari Supabase siap dihitung jaraknya secara type-safe.</td>
+        </tr>
+        <tr>
+          <td><code>src/utils/distance.ts</code></td>
+          <td>Menyediakan fungsi murni <code>calculateDistanceKm()</code> (Rumus Haversine) dan <code>formatDistance()</code> untuk mengubah nilai kilometer menjadi label <code>m</code> atau <code>km</code>.</td>
+        </tr>
+        <tr>
+          <td><code>src/app/food.tsx</code></td>
+          <td>Pusat eksekusi Modul 5: mengelola state &amp; permission <code>expo-location</code>, pengurutan jarak terdekat via <code>useMemo</code>, serta lifecycle listener <code>Accelerometer</code> dari <code>expo-sensors</code>.</td>
+        </tr>
+        <tr>
+          <td><code>src/app/food-detail.tsx</code></td>
+          <td>Menerima parameter rute <code>distance</code> via <code>useLocalSearchParams</code> dan menampilkannya secara kondisional pada kotak alamat lokasi.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>1.3 Arsitektur Jembatan Native Device Access</h2>
+    <p>
+      Kode TypeScript di React Native tidak mengontrol chip GPS atau sensor akselerometer secara langsung.
+      Sebaliknya, library <code>expo-location</code> dan <code>expo-sensors</code> bertindak sebagai jembatan
+      asinkron menuju sistem operasi Android/iOS yang terlebih dahulu memvalidasi izin dan ketersediaan hardware.
+    </p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 680 185" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b1220" />
+          </marker>
+        </defs>
+        <!-- Layer 1: UI & Logic -->
+        <rect x="12" y="18" width="185" height="148" rx="8" fill="#f8fafc" stroke="#0b1220" stroke-width="1.8" />
+        <rect x="12" y="18" width="185" height="28" rx="8" fill="#0b1220" />
+        <text x="104" y="36" fill="#dfaf34" font-size="11" font-weight="bold" text-anchor="middle">JS / TypeScript Layer</text>
+        <text x="104" y="64" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">src/app/food.tsx</text>
+        <text x="104" y="82" fill="#475569" font-size="9" text-anchor="middle">• handleDetectLocation()</text>
+        <text x="104" y="98" fill="#475569" font-size="9" text-anchor="middle">• useMemo (Haversine Sort)</text>
+        <text x="104" y="114" fill="#475569" font-size="9" text-anchor="middle">• useEffect (Accelerometer)</text>
+        <text x="104" y="136" fill="#0f766e" font-size="9" font-weight="bold" text-anchor="middle">src/utils/distance.ts</text>
+        <text x="104" y="150" fill="#475569" font-size="9" text-anchor="middle">• calculateDistanceKm()</text>
+
+        <!-- Arrows 1 -> 2 -->
+        <line x1="197" y1="62" x2="245" y2="62" stroke="#0b1220" stroke-width="1.6" marker-end="url(#arr1)" />
+        <line x1="197" y1="126" x2="245" y2="126" stroke="#0b1220" stroke-width="1.6" marker-end="url(#arr1)" />
+        <text x="221" y="54" fill="#64748b" font-size="8" text-anchor="middle">async</text>
+        <text x="221" y="118" fill="#64748b" font-size="8" text-anchor="middle">event</text>
+
+        <!-- Layer 2: Expo SDK Bridge -->
+        <rect x="247" y="18" width="185" height="148" rx="8" fill="#fffbeb" stroke="#b8891e" stroke-width="1.8" />
+        <rect x="247" y="18" width="185" height="28" rx="8" fill="#b8891e" />
+        <text x="339" y="36" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">Expo Native Modules</text>
+        <rect x="261" y="56" width="157" height="44" rx="5" fill="#ffffff" stroke="#f59e0b" />
+        <text x="339" y="73" fill="#0b1220" font-size="9.5" font-weight="bold" text-anchor="middle">expo-location</text>
+        <text x="339" y="88" fill="#475569" font-size="8.2" text-anchor="middle">Permissions, GPS, Geocoding</text>
+        <rect x="261" y="110" width="157" height="44" rx="5" fill="#ffffff" stroke="#0f766e" />
+        <text x="339" y="127" fill="#0b1220" font-size="9.5" font-weight="bold" text-anchor="middle">expo-sensors</text>
+        <text x="339" y="142" fill="#475569" font-size="8.2" text-anchor="middle">Accelerometer EventEmitter</text>
+
+        <!-- Arrows 2 -> 3 -->
+        <line x1="432" y1="78" x2="480" y2="78" stroke="#0b1220" stroke-width="1.6" marker-end="url(#arr1)" />
+        <line x1="432" y1="132" x2="480" y2="132" stroke="#0b1220" stroke-width="1.6" marker-end="url(#arr1)" />
+
+        <!-- Layer 3: OS & Hardware -->
+        <rect x="482" y="18" width="185" height="148" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8" />
+        <rect x="482" y="18" width="185" height="28" rx="8" fill="#0f766e" />
+        <text x="574" y="36" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">OS &amp; Hardware Perangkat</text>
+        <text x="574" y="64" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Android / iOS OS</text>
+        <text x="574" y="80" fill="#475569" font-size="8.5" text-anchor="middle">Runtime Permission Dialog</text>
+        <text x="574" y="94" fill="#475569" font-size="8.5" text-anchor="middle">Geocoder Service</text>
+        <line x1="500" y1="106" x2="648" y2="106" stroke="#99f6e4" stroke-width="1" />
+        <text x="574" y="124" fill="#0f172a" font-size="9.5" font-weight="bold" text-anchor="middle">Hardware Sensor</text>
+        <text x="574" y="140" fill="#475569" font-size="8.5" text-anchor="middle">Chip GPS (Lat, Lng, Accuracy)</text>
+        <text x="574" y="154" fill="#475569" font-size="8.5" text-anchor="middle">MEMS Accelerometer (x, y, z)</text>
+      </svg>
+      <div class="diagram-caption">Gambar 1. Arsitektur komunikasi JavaScript/TypeScript menuju API Native &amp; Hardware pada KosMate.</div>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN 3: EXPO-LOCATION (BAGIAN 1) ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 3</span>
+    </div>
+
+    <h1 class="section-title">2. Alur Logika <code>expo-location</code> (Permission, GPS &amp; Geocoding)</h1>
+    <p class="section-lead">
+      Implementasi library dalam modul untuk mendeteksi posisi pengguna secara aman, menerjemahkan koordinat
+      menjadi alamat jalan, dan menangani kasus penolakan izin.
+    </p>
+
+    <h2>2.1 Problem Solution Design (PSD)</h2>
+    <div class="psd-box">
+      <div><span class="psd-head">FITUR:</span> Deteksi Lokasi Pengguna &amp; Pengurutan Kuliner Terdekat (expo-location)</div>
+      <div><span class="psd-head">TUJUAN:</span> Mengambil koordinat GPS pengguna saat ini, menampilkan alamat &amp; akurasi, serta mengurutkan daftar kuliner berdasarkan jarak terdekat.</div>
+      <div><span class="psd-head">INPUT:</span> Penekanan tombol "Deteksi" / "Perbarui" pada panel Lokasi Kamu di src/app/food.tsx.</div>
+      <div><span class="psd-head">PROSES:</span></div>
+      <div>  1. Set locationLoading = true &amp; reset locationError.</div>
+      <div>  2. Minta izin lokasi foreground via Location.requestForegroundPermissionsAsync().</div>
+      <div>  3. Jika status !== "granted", simpan pesan error ramah lalu hentikan eksekusi (early return).</div>
+      <div>  4. Jika granted, panggil Location.getCurrentPositionAsync({ accuracy: Balanced }) dan simpan ke state location.</div>
+      <div>  5. Jika bukan Web, panggil Location.reverseGeocodeAsync() dalam try/catch untuk memperoleh alamat jalan.</div>
+      <div>  6. Hitung jarak ke tiap FoodPlace menggunakan calculateDistanceKm() lalu urutkan ascending di useMemo.</div>
+      <div><span class="psd-head">OUTPUT:</span> Alamat/koordinat pengguna, akurasi (± meter), badge jarak pada kartu kuliner, serta urutan kuliner terdekat.</div>
+    </div>
+
+    <h2>2.2 Flowchart Eksekusi <code>handleDetectLocation()</code></h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 680 218" style="max-height: 46mm; width: 100%;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b1220" />
+          </marker>
+        </defs>
+        <!-- Node 1: Start -->
+        <rect x="14" y="20" width="110" height="36" rx="18" fill="#0b1220" />
+        <text x="69" y="36" fill="#dfaf34" font-size="9" font-weight="bold" text-anchor="middle">Tekan Tombol</text>
+        <text x="69" y="48" fill="#ffffff" font-size="8.5" text-anchor="middle">"Deteksi"</text>
+
+        <line x1="124" y1="38" x2="152" y2="38" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr2)" />
+
+        <!-- Node 2: Request Permission -->
+        <rect x="154" y="16" width="150" height="44" rx="6" fill="#fffbeb" stroke="#b8891e" stroke-width="1.5" />
+        <text x="229" y="34" fill="#0b1220" font-size="8.5" font-weight="bold" text-anchor="middle">requestForeground</text>
+        <text x="229" y="47" fill="#0b1220" font-size="8.5" font-weight="bold" text-anchor="middle">PermissionsAsync()</text>
+
+        <line x1="304" y1="38" x2="336" y2="38" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr2)" />
+
+        <!-- Node 3: Decision -->
+        <polygon points="402,10 468,38 402,66 336,38" fill="#f8fafc" stroke="#0b1220" stroke-width="1.5" />
+        <text x="402" y="35" fill="#0b1220" font-size="8.5" font-weight="bold" text-anchor="middle">status ===</text>
+        <text x="402" y="47" fill="#0b1220" font-size="8.5" font-weight="bold" text-anchor="middle">"granted"?</text>
+
+        <!-- Branch NO (right) -->
+        <line x1="468" y1="38" x2="510" y2="38" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr2)" />
+        <text x="488" y="31" fill="#dc2626" font-size="8.5" font-weight="bold" text-anchor="middle">Tidak</text>
+        <rect x="512" y="16" width="154" height="44" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" />
+        <text x="589" y="34" fill="#991b1b" font-size="8.5" font-weight="bold" text-anchor="middle">setLocationError(...)</text>
+        <text x="589" y="48" fill="#991b1b" font-size="8" text-anchor="middle">Early return (aman)</text>
+
+        <!-- Branch YES (down) -->
+        <line x1="402" y1="66" x2="402" y2="94" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr2)" />
+        <text x="424" y="84" fill="#0f766e" font-size="8.5" font-weight="bold">Ya</text>
+
+        <!-- Node 4: getCurrentPositionAsync -->
+        <rect x="312" y="96" width="180" height="42" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
+        <text x="402" y="113" fill="#0b1220" font-size="8.5" font-weight="bold" text-anchor="middle">getCurrentPositionAsync()</text>
+        <text x="402" y="127" fill="#475569" font-size="8" text-anchor="middle">setLocation(currentPosition)</text>
+
+        <line x1="312" y1="117" x2="274" y2="117" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr2)" />
+
+        <!-- Node 5: reverseGeocodeAsync -->
+        <rect x="108" y="96" width="164" height="42" rx="6" fill="#f8fafc" stroke="#0b1220" stroke-width="1.5" />
+        <text x="190" y="113" fill="#0b1220" font-size="8.5" font-weight="bold" text-anchor="middle">reverseGeocodeAsync()</text>
+        <text x="190" y="127" fill="#475569" font-size="8" text-anchor="middle">Native: setUserAddress()</text>
+
+        <line x1="190" y1="138" x2="190" y2="164" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr2)" />
+
+        <!-- Node 6: useMemo Haversine -->
+        <rect x="85" y="166" width="210" height="44" rx="6" fill="#0b1220" />
+        <text x="190" y="184" fill="#dfaf34" font-size="8.8" font-weight="bold" text-anchor="middle">useMemo: Haversine + Sort</text>
+        <text x="190" y="198" fill="#e2e8f0" font-size="8" text-anchor="middle">Hitung jarak &amp; urutkan terdekat</text>
+
+        <line x1="295" y1="188" x2="345" y2="188" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr2)" />
+
+        <!-- Node 7: Render UI & finally -->
+        <rect x="347" y="166" width="210" height="44" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
+        <text x="452" y="184" fill="#0f766e" font-size="8.8" font-weight="bold" text-anchor="middle">Render Panel Lokasi &amp; List</text>
+        <text x="452" y="198" fill="#475569" font-size="8" text-anchor="middle">finally: setLocationLoading(false)</text>
+      </svg>
+      <div class="diagram-caption">Gambar 2. Flowchart alur logika izin, pengambilan GPS, reverse geocoding, dan pengurutan jarak.</div>
+    </div>
+
+    <h2>2.3 Kontrak API &amp; Tipe Data <code>expo-location</code></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%;">API / Tipe Data</th>
+          <th style="width: 24%;">Return / Bentuk Data</th>
+          <th style="width: 44%;">Fungsi dalam Logika Kode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>requestForegroundPermissionsAsync()</code></td>
+          <td><code>Promise&lt;LocationPermissionResponse&gt;</code></td>
+          <td>Menampilkan dialog izin sistem OS saat aplikasi berada di foreground. Properti <code>status</code> bertipe <code>PermissionStatus</code> (<code>"granted"</code>, <code>"denied"</code>, <code>"undetermined"</code>).</td>
+        </tr>
+        <tr>
+          <td><code>getCurrentPositionAsync({ accuracy })</code></td>
+          <td><code>Promise&lt;LocationObject&gt;</code></td>
+          <td>Mengambil koordinat GPS aktual. Menggunakan <code>Location.Accuracy.Balanced</code> agar penguncian sinyal tetap cepat di dalam kamar kos namun akurat.</td>
+        </tr>
+        <tr>
+          <td><code>Location.LocationObject</code></td>
+          <td><code>{ coords, timestamp }</code></td>
+          <td>Objek lokasi yang menyimpan properti <code>coords: LocationObjectCoords</code> (berisi <code>latitude</code>, <code>longitude</code>, dan <code>accuracy</code> dalam meter).</td>
+        </tr>
+        <tr>
+          <td><code>reverseGeocodeAsync({ latitude, longitude })</code></td>
+          <td><code>Promise&lt;LocationGeocodedAddress[]&gt;</code></td>
+          <td>Mengubah angka koordinat menjadi alamat jalan (<code>street</code>, <code>district</code>, <code>city</code>) di Android/iOS. Dibungkus <code>try/catch</code> agar kegagalan jaringan tidak menggagalkan fitur jarak.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== HALAMAN 4: EXPO-LOCATION (BAGIAN 2) ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 4</span>
+    </div>
+
+    <h1 class="section-title">3. State, Rumus Haversine, &amp; Kode Inti <code>expo-location</code></h1>
+    <p class="section-lead" style="margin-bottom: 5px;">
+      Penanganan nilai awal <code>null</code> pada state lokasi, fungsi asinkron <code>handleDetectLocation</code>,
+      perhitungan jarak Haversine di <code>src/utils/distance.ts</code>, dan penerusan jarak ke halaman detail.
+    </p>
+
+    <h2 style="margin-top: 4px; margin-bottom: 3px;">3.1 Manajemen State Lokasi &amp; Penanganan Nilai <code>null</code></h2>
+    <table style="font-size: 7.7pt; margin-bottom: 4px;">
+      <thead>
+        <tr>
+          <th style="width: 22%; padding: 3px 5px;">Nama State</th>
+          <th style="width: 27%; padding: 3px 5px;">Tipe &amp; Nilai Awal</th>
+          <th style="width: 51%; padding: 3px 5px;">Peran &amp; Penanganan Null Safety</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding: 3px 5px;"><code>location</code></td>
+          <td style="padding: 3px 5px;"><code>LocationObject | null</code> (<code>null</code>)</td>
+          <td style="padding: 3px 5px;">Bernilai <code>null</code> sebelum deteksi; UI memakai ternary <code>location ? ... : ...</code> agar aman.</td>
+        </tr>
+        <tr>
+          <td style="padding: 3px 5px;"><code>userAddress</code></td>
+          <td style="padding: 3px 5px;"><code>string | null</code> (<code>null</code>)</td>
+          <td style="padding: 3px 5px;">Hasil <code>reverseGeocodeAsync</code>; fallback ke <code>latitude.toFixed(4), longitude.toFixed(4)</code> jika null.</td>
+        </tr>
+        <tr>
+          <td style="padding: 3px 5px;"><code>locationLoading</code></td>
+          <td style="padding: 3px 5px;"><code>boolean</code> (<code>false</code>)</td>
+          <td style="padding: 3px 5px;">Menampilkan <code>ActivityIndicator</code> &amp; cegah klik ganda; selalu di-reset pada blok <code>finally</code>.</td>
+        </tr>
+        <tr>
+          <td style="padding: 3px 5px;"><code>locationError</code></td>
+          <td style="padding: 3px 5px;"><code>string</code> (<code>""</code>)</td>
+          <td style="padding: 3px 5px;">Menampilkan pesan saat izin lokasi ditolak atau terjadi error hardware GPS.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pre-label" style="margin-top: 3px;">Potongan Kode 1 — src/app/food.tsx (Baris 47–102): Izin, GPS, &amp; Reverse Geocoding</div>
+    <pre style="font-size: 6.9pt; line-height: 1.22; padding: 5px 8px; margin-bottom: 4px;">async function handleDetectLocation() {
+  setLocationLoading(true); setLocationError("");
+  try {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== "granted") {
+      setLocationError("Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan perangkat...");
+      return;
+    }
+    const currentPosition = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    setLocation(currentPosition);
+    if (Platform.OS !== "web") {
+      try {
+        const geocoded = await Location.reverseGeocodeAsync({
+          latitude: currentPosition.coords.latitude, longitude: currentPosition.coords.longitude,
+        });
+        if (geocoded.length > 0) {
+          const p = geocoded[0];
+          setUserAddress([p.street, p.district ?? p.subregion, p.city].filter(Boolean).join(", ") || null);
+        }
+      } catch { setUserAddress(null); } // Fallback aman jika geocoding gagal
+    }
+  } catch (err) {
+    setLocationError(err instanceof Error ? err.message : "Gagal mendeteksi lokasi perangkat.");
+  } finally { setLocationLoading(false); }
+}</pre>
+
+    <div class="pre-label" style="margin-top: 3px;">Potongan Kode 2 — src/utils/distance.ts (Baris 7–39): Rumus Haversine &amp; Formatting</div>
+    <pre style="font-size: 6.9pt; line-height: 1.22; padding: 5px 8px; margin-bottom: 5px;">export function calculateDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const EARTH_RADIUS_KM = 6371;
+  const dLat = toRadians(lat2 - lat1), dLon = toRadians(lon2 - lon1);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return EARTH_RADIUS_KM * c;
+}
+export function formatDistance(distanceKm: number | null): string | null {
+  if (distanceKm === null || !Number.isFinite(distanceKm)) return null;
+  if (distanceKm < 1) return `${Math.round(distanceKm * 1000)} m`;
+  return `${distanceKm.toFixed(1)} km`;
+}</pre>
+
+    <div class="card-accent" style="padding: 6px 9px; margin-bottom: 0; font-size: 8.3pt;">
+      <strong>Alur Pengurutan &amp; Penerusan ke Detail (<code>src/app/food.tsx</code> &rarr; <code>food-detail.tsx</code>):</strong>
+      Di dalam <code>useMemo</code> (baris 160–204), tiap item yang memiliki <code>latitude !== null</code> dan <code>longitude !== null</code>
+      dihitung nilai <code>distanceKm</code>-nya lalu diurutkan secara menaik (<em>ascending</em>), sementara item tanpa koordinat ditempatkan di urutan bawah.
+      Saat kartu ditekan, teks hasil <code>formatDistance(item.distanceKm)</code> dikirim lewat parameter rute <code>distance</code> dan ditampilkan kondisional di <code>src/app/food-detail.tsx</code>.
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN 5: EXPO-SENSORS (BAGIAN 1) ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 5</span>
+    </div>
+
+    <h1 class="section-title">4. Alur Logika <code>expo-sensors</code> (Accelerometer Shake-to-Pick)</h1>
+    <p class="section-lead">
+      Implementasi library di luar modul menggunakan sensor gerak hardware (<code>Accelerometer</code>) untuk
+      memberikan fitur interaktif "Goyang HP untuk Acak Rekomendasi Kuliner".
+    </p>
+
+    <h2>4.1 Problem Solution Design (PSD)</h2>
+    <div class="psd-box">
+      <div><span class="psd-head">FITUR:</span> Shake-to-Pick Rekomendasi Kuliner Acak (expo-sensors / Accelerometer)</div>
+      <div><span class="psd-head">TUJUAN:</span> Membantu anak kos memilih makanan secara acak dengan menggoyangkan HP ketika daftar kuliner tersedia.</div>
+      <div><span class="psd-head">INPUT:</span> Toggle tombol "Aktifkan" / "Matikan" + data percepatan 3 sumbu (x, y, z) dari sensor Accelerometer.</div>
+      <div><span class="psd-head">PROSES:</span></div>
+      <div>  1. Saat halaman dibuka, cek dukungan hardware dengan Accelerometer.isAvailableAsync().</div>
+      <div>  2. Jika sensor tidak tersedia (mis. browser Web), tampilkan tombol fallback "Acak" manual (handleRandomPick).</div>
+      <div>  3. Jika mode Shake aktif, atur interval sampling ke 150 ms dan pasang Accelerometer.addListener().</div>
+      <div>  4. Hitung magnitudo vektor total: magnitude = sqrt(x² + y² + z²).</div>
+      <div>  5. Jika magnitude &gt; 1.75 dan selisih waktu dari lastShakeRef &gt; 1500 ms, pilih 1 item acak dari filteredFoods.</div>
+      <div>  6. Lepas listener (subscription.remove()) saat mode dimatikan atau halaman ditutup.</div>
+      <div><span class="psd-head">OUTPUT:</span> Kartu "Rekomendasi Untukmu" berisi nama kuliner, harga, dan jarak yang bisa diketuk menuju detail.</div>
+    </div>
+
+    <h2>4.2 Flowchart Lifecycle Sensor <code>Accelerometer</code></h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 680 218" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b1220" />
+          </marker>
+        </defs>
+        <!-- Mount check -->
+        <rect x="12" y="16" width="136" height="42" rx="6" fill="#0b1220" />
+        <text x="80" y="34" fill="#dfaf34" font-size="8.5" font-weight="bold" text-anchor="middle">Mount Halaman</text>
+        <text x="80" y="47" fill="#ffffff" font-size="8" text-anchor="middle">isAvailableAsync()</text>
+
+        <line x1="148" y1="37" x2="176" y2="37" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr3)" />
+
+        <!-- Decision available -->
+        <polygon points="236,10 294,37 236,64 178,37" fill="#f8fafc" stroke="#0b1220" stroke-width="1.5" />
+        <text x="236" y="34" fill="#0b1220" font-size="8" font-weight="bold" text-anchor="middle">Sensor</text>
+        <text x="236" y="46" fill="#0b1220" font-size="8" font-weight="bold" text-anchor="middle">Tersedia?</text>
+
+        <!-- No -> fallback -->
+        <line x1="236" y1="64" x2="236" y2="92" stroke="#b8891e" stroke-width="1.5" marker-end="url(#arr3)" />
+        <text x="260" y="81" fill="#b8891e" font-size="8" font-weight="bold">Tidak</text>
+        <rect x="160" y="94" width="152" height="40" rx="6" fill="#fffbeb" stroke="#b8891e" stroke-width="1.5" />
+        <text x="236" y="111" fill="#92400e" font-size="8.2" font-weight="bold" text-anchor="middle">Tombol Fallback "Acak"</text>
+        <text x="236" y="124" fill="#475569" font-size="7.8" text-anchor="middle">handleRandomPick()</text>
+
+        <!-- Yes -> Toggle Shake -->
+        <line x1="294" y1="37" x2="332" y2="37" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr3)" />
+        <text x="313" y="30" fill="#0f766e" font-size="8" font-weight="bold" text-anchor="middle">Ya</text>
+
+        <rect x="334" y="16" width="144" height="42" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
+        <text x="406" y="33" fill="#0b1220" font-size="8.3" font-weight="bold" text-anchor="middle">shakeEnabled === true</text>
+        <text x="406" y="47" fill="#475569" font-size="7.8" text-anchor="middle">setUpdateInterval(150)</text>
+
+        <line x1="478" y1="37" x2="508" y2="37" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr3)" />
+
+        <rect x="510" y="16" width="158" height="42" rx="6" fill="#f8fafc" stroke="#0b1220" stroke-width="1.5" />
+        <text x="589" y="33" fill="#0b1220" font-size="8.3" font-weight="bold" text-anchor="middle">addListener({ x, y, z })</text>
+        <text x="589" y="47" fill="#475569" font-size="7.8" text-anchor="middle">Hitung sqrt(x² + y² + z²)</text>
+
+        <line x1="589" y1="58" x2="589" y2="90" stroke="#0b1220" stroke-width="1.5" marker-end="url(#arr3)" />
+
+        <!-- Threshold & cooldown -->
+        <polygon points="589,92 666,124 589,156 512,124" fill="#f8fafc" stroke="#0b1220" stroke-width="1.5" />
+        <text x="589" y="119" fill="#0b1220" font-size="7.8" font-weight="bold" text-anchor="middle">mag &gt; 1.75 &amp;</text>
+        <text x="589" y="131" fill="#0b1220" font-size="7.8" font-weight="bold" text-anchor="middle">dt &gt; 1500 ms?</text>
+
+        <!-- Yes -> setPickedFood -->
+        <line x1="512" y1="124" x2="466" y2="124" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr3)" />
+        <text x="490" y="117" fill="#0f766e" font-size="8" font-weight="bold" text-anchor="middle">Ya</text>
+        <rect x="330" y="103" width="134" height="42" rx="6" fill="#0b1220" />
+        <text x="397" y="121" fill="#dfaf34" font-size="8.3" font-weight="bold" text-anchor="middle">Update lastShakeRef</text>
+        <text x="397" y="135" fill="#e2e8f0" font-size="7.8" text-anchor="middle">setPickedFood(acak)</text>
+
+        <!-- Cleanup bar -->
+        <rect x="160" y="166" width="506" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3" />
+        <text x="413" y="182" fill="#991b1b" font-size="8.5" font-weight="bold" text-anchor="middle">Cleanup Effect (saat tombol "Matikan" ditekan atau keluar halaman):</text>
+        <text x="413" y="195" fill="#7f1d1d" font-size="8" text-anchor="middle">return () =&gt; { subscription.remove(); } — Mencegah memory leak &amp; pemborosan baterai</text>
+      </svg>
+      <div class="diagram-caption">Gambar 3. Flowchart pengecekan hardware, deteksi goyangan, cooldown, dan pelepasan listener Accelerometer.</div>
+    </div>
+
+    <h2>4.3 Logika Matematika Deteksi Goyangan (<em>Shake Detection</em>)</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. Magnitudo Vektor 3 Sumbu</h3>
+        <p style="margin-bottom: 4px;">
+          Sensor akselerometer menghasilkan gaya pada sumbu <code>x</code>, <code>y</code>, dan <code>z</code> dalam satuan gravitasi (<em>g-force</em>).
+          Total percepatan dihitung dengan norma Euklides:
+        </p>
+        <p style="font-family: Consolas, monospace; font-weight: 700; color: #0b1220; text-align: center; margin-bottom: 4px;">
+          magnitude = √(x² + y² + z²)
+        </p>
+        <p style="margin-bottom: 0; font-size: 8.5pt; color: #475569;">
+          Saat ponsel diam di meja atau dipegang stabil, nilai totalnya berkisar <strong>~1.0g</strong> (gaya gravitasi bumi).
+          Ketika digoyangkan cukup kuat, nilainya melonjak melewati ambang batas <strong>1.75g</strong>.
+        </p>
+      </div>
+      <div class="card">
+        <h3>2. Ambang Batas &amp; Cooldown 1,5 Detik</h3>
+        <p style="margin-bottom: 4px;">
+          Sensor membaca sampel setiap <strong>150 ms</strong> (~6–7 kali per detik). Satu kali ayunan tangan bisa menghasilkan
+          beberapa sampel berturut-turut dengan <code>magnitude &gt; 1.75</code>.
+        </p>
+        <p style="margin-bottom: 0; font-size: 8.5pt; color: #475569;">
+          Untuk mencegah hasil acakan berubah berkali-kali dalam satu goyangan, kondisi memeriksa
+          <code>now - lastShakeRef.current &gt; 1500</code> (jeda <strong>1,5 detik</strong>) sebelum mengizinkan pengacakan berikutnya.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN 6: EXPO-SENSORS (BAGIAN 2) ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 6</span>
+    </div>
+
+    <h1 class="section-title">5. State, Lifecycle Cleanup, &amp; Kode Inti <code>expo-sensors</code></h1>
+    <p class="section-lead">
+      Pengelolaan state sensor, alasan penggunaan <code>useRef</code> untuk cooldown, kode inti langganan event
+      <code>Accelerometer</code>, serta fallback otomatis pada perangkat tanpa sensor.
+    </p>
+
+    <h2>5.1 State &amp; Reference yang Digunakan</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Variabel</th>
+          <th style="width: 26%;">Hook &amp; Tipe</th>
+          <th style="width: 50%;">Alasan Desain &amp; Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>sensorAvailable</code></td>
+          <td><code>useState&lt;boolean&gt;(false)</code></td>
+          <td>Menyimpan hasil <code>Accelerometer.isAvailableAsync()</code> saat komponen di-mount. Menentukan apakah UI menampilkan kontrol Shake atau tombol "Acak" manual.</td>
+        </tr>
+        <tr>
+          <td><code>shakeEnabled</code></td>
+          <td><code>useState&lt;boolean&gt;(false)</code></td>
+          <td>Memberi kontrol penuh ke pengguna untuk mengaktifkan/mematikan sensor sesuai kebutuhan, sehingga baterai tidak terkuras terus-menerus.</td>
+        </tr>
+        <tr>
+          <td><code>pickedFood</code></td>
+          <td><code>useState&lt;FoodWithDistance | null&gt;(null)</code></td>
+          <td>Menyimpan satu kuliner terpilih hasil goyangan untuk ditampilkan pada kartu rekomendasi dan diteruskan ke <code>/food-detail</code>.</td>
+        </tr>
+        <tr>
+          <td><code>lastShakeRef</code></td>
+          <td><code>useRef&lt;number&gt;(0)</code></td>
+          <td>Menyimpan timestamp goyangan terakhir tanpa memicu <em>re-render</em> React. Karena diperiksa di dalam callback listener tiap 150 ms, <code>useRef</code> jauh lebih efisien daripada <code>useState</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pre-label">Potongan Kode 3 — src/app/food.tsx (Baris 207–248): Lifecycle Sensor &amp; Fallback Manual</div>
+    <pre>// 1. Cek apakah perangkat punya sensor Accelerometer (saat mount)
+useEffect(() => {
+  let active = true;
+  Accelerometer.isAvailableAsync().then((available) => {
+    if (active) setSensorAvailable(available);
+  });
+  return () => { active = false; };
+}, []);
+
+// 2. Aktifkan pendengar sensor Accelerometer saat mode Shake nyala
+useEffect(() => {
+  if (!shakeEnabled || !sensorAvailable || filteredFoods.length === 0) return;
+
+  Accelerometer.setUpdateInterval(150);
+  const subscription = Accelerometer.addListener(({ x, y, z }) => {
+    const magnitude = Math.sqrt(x * x + y * y + z * z);
+    const now = Date.now();
+    if (magnitude > 1.75 && now - lastShakeRef.current > 1500) {
+      lastShakeRef.current = now;
+      const randomIndex = Math.floor(Math.random() * filteredFoods.length);
+      setPickedFood(filteredFoods[randomIndex]);
+    }
+  });
+  return () => { subscription.remove(); }; // Cleanup wajib saat unmount / nonaktif
+}, [shakeEnabled, sensorAvailable, filteredFoods]);
+
+function handleRandomPick() {
+  if (filteredFoods.length === 0) return;
+  const randomIndex = Math.floor(Math.random() * filteredFoods.length);
+  setPickedFood(filteredFoods[randomIndex]);
+}</pre>
+
+    <div class="card-gold">
+      <strong>Pentingnya Cleanup &amp; Dependency Array:</strong>
+      <ul>
+        <li><strong>Mencegah Kebocoran Memori:</strong> Tanpa <code>subscription.remove()</code>, listener hardware akan terus menembak event meski halaman sudah ditutup.</li>
+        <li><strong>Mengikuti Filter Aktif:</strong> Karena <code>filteredFoods</code> menjadi dependency <code>useEffect</code>, goyangan HP otomatis hanya mengacak kuliner yang sesuai kategori dan kata kunci pencarian pengguna saat itu.</li>
+        <li><strong>Graceful Degradation:</strong> Saat diuji di browser Web (<code>sensorAvailable === false</code>), aplikasi otomatis beralih ke tombol "Acak" manual yang memanggil <code>handleRandomPick()</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN 7: PENGUJIAN & DEBUGGING ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 7</span>
+    </div>
+
+    <h1 class="section-title">6. Skenario Pengujian &amp; Analisis Debugging Modul 5</h1>
+    <p class="section-lead">
+      Hasil verifikasi fungsional pada skenario normal maupun kondisi batas (<em>edge cases</em>) serta catatan
+      perbaikan bug teknis yang ditemukan selama proses integrasi Modul 5.
+    </p>
+
+    <h2>6.1 Matriks Pengujian Fungsional &amp; Edge Cases</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 7%;">No</th>
+          <th style="width: 24%;">Skenario Uji</th>
+          <th style="width: 39%;">Perilaku yang Diharapkan</th>
+          <th style="width: 18%;">Target Logika</th>
+          <th style="width: 12%;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Initial State (<code>location === null</code>)</td>
+          <td>Halaman terbuka tanpa crash; panel menampilkan ajakan "Deteksi lokasi...", kartu tidak menampilkan teks jarak.</td>
+          <td>Null safety conditional rendering</td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Izin Lokasi Ditolak (<em>Denied</em>)</td>
+          <td>Aplikasi tidak crash, pesan error izin muncul di panel lokasi, dan daftar kuliner tetap tampil dalam urutan default.</td>
+          <td><code>status !== "granted"</code> early return</td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Izin Lokasi Diterima (<em>Granted</em>)</td>
+          <td>Alamat jalan &amp; akurasi (± m) muncul; seluruh kartu menampilkan badge jarak dan langsung urut dari jarak terdekat.</td>
+          <td>GPS + Geocoding + Haversine Sort</td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Data DB Tanpa Koordinat (<code>null</code>)</td>
+          <td>Item tetap aman ditampilkan di bagian paling bawah daftar tanpa memunculkan error <code>NaN</code>.</td>
+          <td>Guard <code>!== null</code> &amp; comparator sort</td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Goyang HP Saat Mode Shake Aktif</td>
+          <td>Kartu "Rekomendasi Untukmu" muncul dengan 1 kuliner acak; ketukan kartu meneruskan <code>distance</code> ke detail.</td>
+          <td><code>magnitude &gt; 1.75</code></td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Goyang Cepat Berulang (&lt; 1,5 detik)</td>
+          <td>Pengacakan tidak spam berkali-kali karena diblokir oleh pemeriksaan selisih waktu.</td>
+          <td>Cooldown <code>lastShakeRef</code> 1500 ms</td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Matikan Shake / Keluar Halaman</td>
+          <td>Sensor berhenti membaca data dan tidak memicu pembaruan state di latar belakang.</td>
+          <td><code>subscription.remove()</code></td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>6.2 Catatan Debugging Selama Pengembangan Modul 5</h2>
+    <div class="grid-2" style="margin-bottom: 0;">
+      <div class="card" style="padding: 7px 9px;">
+        <h3>1. Peletakan JSX &amp; Scope <code>item</code> (<code>food.tsx</code>)</h3>
+        <p style="margin-bottom: 0; font-size: 8.2pt;">
+          Pemanggilan <code>formatDistance(item.distanceKm)</code> sempat diletakkan di luar scope <code>FlatList</code> dan
+          elemen <code>&lt;Text&gt;</code> badge jarak tersisip di dalam <code>params</code> navigasi. Perbaikan dilakukan dengan
+          memindahkan perhitungan <code>distanceText</code> ke dalam body <code>renderItem</code> sebelum <code>return (...)</code>.
+        </p>
+      </div>
+
+      <div class="card" style="padding: 7px 9px;">
+        <h3>2. Destructuring <code>distance</code> (<code>food-detail.tsx</code>)</h3>
+        <p style="margin-bottom: 0; font-size: 8.2pt;">
+          TypeScript melaporkan <code>TS2304: Cannot find name 'distance'</code> karena tipe generic <code>useLocalSearchParams</code>
+          sudah mendeklarasikan <code>distance?: string</code>, namun variabelnya belum diekstrak pada sisi kiri destructuring.
+          Setelah ditambahkan, jarak tampil sinkron di kotak alamat detail.
+        </p>
+      </div>
+
+      <div class="card" style="padding: 7px 9px;">
+        <h3>3. Kepatuhan React Compiler (<code>set-state-in-effect</code>)</h3>
+        <p style="margin-bottom: 0; font-size: 8.2pt;">
+          ESLint menolak pemanggilan fungsi yang memanggil <code>setState</code> secara sinkron di dalam <code>useEffect</code>.
+          Pada pengecekan <code>Accelerometer.isAvailableAsync()</code>, <code>setSensorAvailable</code> hanya dipanggil di dalam
+          callback asinkron <code>.then()</code> disertai flag cleanup <code>active</code> sehingga lolos lint 0 error.
+        </p>
+      </div>
+
+      <div class="card" style="padding: 7px 9px;">
+        <h3>4. Kompatibilitas Expo Go (SDK 57 &rarr; SDK 58)</h3>
+        <p style="margin-bottom: 0; font-size: 8.2pt;">
+          Aplikasi Expo Go terbaru di perangkat Android menggunakan SDK 58 sehingga proyek diselaraskan ke SDK 58 dan library
+          <code>expo-location</code> serta <code>expo-sensors</code> diinstal via <code>npx expo install</code> agar kompatibel
+          tanpa perlu build native tambahan.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN 8: KOMPARASI & KESIMPULAN ==================== -->
+  <section class="page">
+    <div class="page-header">
+      <span class="brand">KosMate — Dokumentasi Modul 5 (Device Access)</span>
+      <span class="tag">Halaman 8</span>
+    </div>
+
+    <h1 class="section-title">7. Komparasi Library, Integrasi End-to-End, &amp; Kesimpulan</h1>
+    <p class="section-lead">
+      Perbandingan karakteristik teknis antara kedua library Modul 5 yang digunakan serta rangkuman alur end-to-end
+      pada aplikasi KosMate.
+    </p>
+
+    <h2>7.1 Perbandingan Teknis <code>expo-location</code> vs <code>expo-sensors</code></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Aspek Teknis</th>
+          <th style="width: 38%;"><code>expo-location</code> (Dalam Modul)</th>
+          <th style="width: 38%;"><code>expo-sensors</code> — Accelerometer (Luar Modul)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pola Akses Data</strong></td>
+          <td><em>One-shot asynchronous request</em> (<code>await</code> saat tombol ditekan).</td>
+          <td><em>Continuous event stream</em> (listener dipanggil tiap 150 ms).</td>
+        </tr>
+        <tr>
+          <td><strong>Izin Runtime (Permission)</strong></td>
+          <td>Wajib meminta izin eksplisit (<code>requestForegroundPermissionsAsync</code>).</td>
+          <td>Tidak memerlukan dialog izin runtime; cukup cek <code>isAvailableAsync()</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Tipe Data Utama</strong></td>
+          <td><code>LocationPermissionResponse</code>, <code>LocationObject</code>, <code>LocationGeocodedAddress[]</code>.</td>
+          <td><code>AccelerometerMeasurement</code> (<code>{ x, y, z }</code>) dan <code>EventSubscription</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Pemrosesan Logika</strong></td>
+          <td>Rumus Haversine (<code>distance.ts</code>) + pengurutan array pada <code>useMemo</code>.</td>
+          <td>Magnitudo vektor <code>√(x² + y² + z²) &gt; 1.75</code> + cooldown <code>useRef</code> 1500 ms.</td>
+        </tr>
+        <tr>
+          <td><strong>Pengelolaan Resource</strong></td>
+          <td>Memakai akurasi <code>Balanced</code> dan blok <code>finally</code> untuk reset loading.</td>
+          <td>Wajib melepas listener via <code>subscription.remove()</code> pada cleanup <code>useEffect</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Fallback Platform</strong></td>
+          <td>Skip <code>reverseGeocodeAsync</code> di Web; tampilkan koordinat mentah jika alamat gagal.</td>
+          <td>Tombol "Acak" manual (<code>handleRandomPick</code>) jika sensor tidak tersedia.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>7.2 Alur Integrasi End-to-End Modul 5</h2>
+    <div class="card-accent">
+      <ol style="margin-bottom: 0;">
+        <li><strong>Pengambilan Lokasi:</strong> Pengguna menekan tombol <em>Deteksi</em> pada <code>food.tsx</code> &rarr; izin diverifikasi &rarr; koordinat GPS &amp; alamat tersimpan di state &rarr; <code>useMemo</code> menghitung jarak Haversine terhadap koordinat <code>FoodPlace</code> dan mengurutkan daftar dari terdekat.</li>
+        <li><strong>Interaksi Sensor Gerak:</strong> Pengguna mengaktifkan mode Shake &rarr; sensor membaca gerakan 3 sumbu &rarr; goyangan kuat memicu pemilihan 1 kuliner secara acak dari daftar yang sedang terfilter (sudah memuat informasi jarak terbarunya).</li>
+        <li><strong>Navigasi ke Detail:</strong> Baik dari daftar terdekat maupun dari kartu hasil Shake, penekanan kartu mengirim parameter <code>distance</code> (hasil <code>formatDistance</code>) menuju <code>food-detail.tsx</code> untuk ditampilkan secara konsisten.</li>
+      </ol>
+    </div>
+
+    <h2>7.3 Kesimpulan Akhir</h2>
+    <div class="card-gold" style="margin-bottom: 10px;">
+      <p style="margin-bottom: 5px;">
+        Implementasi Modul 5 pada proyek <strong>KosMate</strong> membuktikan dua pola utama pemanfaatan fitur perangkat native di React Native Expo:
+      </p>
+      <ul style="margin-bottom: 0;">
+        <li><strong>Keamanan Izin &amp; Null Safety:</strong> Akses perangkat sensitif seperti GPS selalu didahului verifikasi izin (<code>PermissionStatus</code>), penanganan state awal <code>null</code>, serta blok fallback ketika layanan OS (seperti geocoder) gagal.</li>
+        <li><strong>Efisiensi &amp; Siklus Hidup Listener:</strong> Penggunaan sensor kontinu seperti <code>Accelerometer</code> wajib dikendalikan melalui interval sampling terukur, mekanisme <em>cooldown</em> berbasis <code>useRef</code>, dan pembersihan listener (<code>subscription.remove()</code>) agar aplikasi stabil dan hemat daya.</li>
+        <li><strong>Kesiapan Verifikasi:</strong> Seluruh kode telah melewati pengecekan tipe TypeScript (<code>npx tsc --noEmit</code> — 0 error), linter Expo, serta pengujian fungsional langsung di perangkat fisik melalui Expo Go SDK 58.</li>
+      </ul>
+    </div>
+  </section>
+
+</body>
+</html>

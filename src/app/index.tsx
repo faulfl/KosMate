@@ -1,5 +1,5 @@
 import { KosTheme } from "@/constants/theme";
-import { useFocusEffect, useRouter } from "expo-router";
+import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -265,17 +265,29 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* KARTU INFO / MODUL 5 READINESS */}
-        <View style={styles.infoCard}>
-          <View style={styles.infoBadge}>
-            <Text style={styles.infoBadgeText}>SIAP MODUL 5</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Buka Notifikasi dan Pengingat KosMate"
+          onPress={() => router.push("/notifications" as Href)}
+          style={({ pressed }) => [
+            styles.notificationCard,
+            pressed && styles.cardPressed,
+          ]}
+        >
+          <View style={styles.notificationCopy}>
+            <Text style={styles.notificationTitle}>
+              Notifikasi & Pengingat Kos
+            </Text>
+            <Text style={styles.notificationDescription}>
+              Atur pengingat harian anak kos, uji notifikasi terjadwal, dan
+              salin Expo Push Token perangkat.
+            </Text>
           </View>
-          <Text style={styles.infoTitle}>Fitur Perangkat Aktif (Modul 5)</Text>
-          <Text style={styles.infoDescription}>
-            Deteksi lokasi anak kos terdekat serta integrasi fitur perangkat
-            native akan ditambahkan pada tahap pengembangan berikutnya.
-          </Text>
-        </View>
+
+          <View style={styles.notificationAction}>
+            <Text style={styles.notificationActionText}>Kelola Notifikasi</Text>
+          </View>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -432,37 +444,40 @@ const styles = StyleSheet.create({
     color: KosTheme.colors.primary,
     fontWeight: "bold",
   },
-  infoCard: {
+  notificationCard: {
     backgroundColor: KosTheme.colors.surface,
     borderRadius: KosTheme.radius.md,
     borderWidth: 1,
     borderColor: KosTheme.colors.border,
     padding: KosTheme.spacing.md,
+    gap: 12,
+  },
+  notificationCopy: {
     gap: 6,
   },
-  infoBadge: {
-    alignSelf: "flex-start",
-    backgroundColor: KosTheme.colors.primarySoft,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: KosTheme.radius.pill,
-  },
-  infoBadgeText: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: KosTheme.colors.primary,
-    letterSpacing: 0.5,
-  },
-  infoTitle: {
-    fontSize: 15,
+  notificationTitle: {
+    fontSize: 16,
     fontWeight: "bold",
     color: KosTheme.colors.text,
-    marginTop: 2,
   },
-  infoDescription: {
+  notificationDescription: {
     fontSize: 13,
     lineHeight: 19,
     color: KosTheme.colors.textMuted,
+  },
+  notificationAction: {
+    alignSelf: "flex-start",
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: KosTheme.radius.sm,
+    backgroundColor: KosTheme.colors.accent,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  notificationActionText: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: KosTheme.colors.primaryText,
   },
   pressed: {
     opacity: 0.8,

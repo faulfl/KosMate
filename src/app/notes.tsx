@@ -1,6 +1,10 @@
 import { KosTheme } from "@/constants/theme";
+import {
+  cancelReminderById,
+  scheduleKosReminder,
+} from "@/services/notificationService";
 import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -38,6 +42,92 @@ export default function NotesScreen() {
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
+
+  const [scheduledNoteIds, setScheduledNoteIds] = useState<
+    Record<string, string>
+  >({});
+  const [reminderBusyId, setReminderBusyId] = useState<string | null>(null);
+  const reminderTimersRef = useRef<
+    Record<string, ReturnType<typeof setTimeout>>
+  >({});
+
+  function clearNoteTimer(noteId: string) {
+    const existing = reminderTimersRef.current[noteId];
+    if (existing) {
+      clearTimeout(existing);
+      delete reminderTimersRef.current[noteId];
+    }
+  }
+
+  function showNotice(titleText: string, message: string) {
+    if (Platform.OS === "web") {
+      window.alert(`${titleText}: ${message}`);
+    } else {
+      Alert.alert(titleText, message);
+    }
+  }
+
+  async function handleScheduleNoteReminder(note: Note) {
+    setReminderBusyId(note.id);
+    try {
+      const identifier = await scheduleKosReminder({
+        title: `Pengingat: ${note.title}`,
+        body: note.content?.trim() || "Buka KosMate untuk melihat catatan ini.",
+        seconds: 10,
+        screen: "/notes",
+        extraData: { noteId: note.id },
+      });
+
+      setScheduledNoteIds((prev) => ({ ...prev, [note.id]: identifier }));
+      clearNoteTimer(note.id);
+      reminderTimersRef.current[note.id] = setTimeout(() => {
+        setScheduledNoteIds((prev) => {
+          const next = { ...prev };
+          delete next[note.id];
+          return next;
+        });
+        delete reminderTimersRef.current[note.id];
+      }, 10500);
+
+      showNotice(
+        "Pengingat Dijadwalkan",
+        "Notifikasi catatan akan muncul dalam 10 detik.",
+      );
+    } catch (error: unknown) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Gagal menjadwalkan pengingat catatan.";
+      showNotice("Gagal Menjadwalkan", msg);
+    } finally {
+      setReminderBusyId(null);
+    }
+  }
+
+  async function handleCancelNoteReminder(noteId: string) {
+    const identifier = scheduledNoteIds[noteId];
+    if (!identifier) return;
+
+    setReminderBusyId(noteId);
+    try {
+      await cancelReminderById(identifier);
+      clearNoteTimer(noteId);
+      setScheduledNoteIds((prev) => {
+        const next = { ...prev };
+        delete next[noteId];
+        return next;
+      });
+      showNotice("Pengingat Dibatalkan", "Pengingat catatan telah dibatalkan.");
+    } catch (error: unknown) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Gagal membatalkan pengingat catatan.";
+      showNotice("Gagal Membatalkan", msg);
+    } finally {
+      setReminderBusyId(null);
+    }
+  }
 
   function handleBack() {
     if (router.canGoBack()) {
@@ -181,6 +271,17 @@ export default function NotesScreen() {
         return;
       }
 
+      const scheduledIdentifier = scheduledNoteIds[id];
+      if (scheduledIdentifier) {
+        await cancelReminderById(scheduledIdentifier);
+        clearNoteTimer(id);
+        setScheduledNoteIds((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+
       // Optimistic update UI
       setNotes((prev) => prev.filter((item) => item.id !== id));
       if (Platform.OS === "web") {
@@ -261,6 +362,13 @@ export default function NotesScreen() {
       active = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    const timers = reminderTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((timeoutId) => clearTimeout(timeoutId));
+    };
+  }, []);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -363,6 +471,53 @@ export default function NotesScreen() {
                 <Text style={styles.noteContent}>
                   {item.content || "Tidak ada isi catatan."}
                 </Text>
+
+                <View style={styles.noteReminderRow}>
+                  {scheduledNoteIds[item.id] ? (
+                    <>
+                      <Text style={styles.reminderStatusText}>
+                        Pengingat aktif (10 detik)
+                      </Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Batalkan pengingat untuk ${item.title}`}
+                        accessibilityState={{
+                          disabled: reminderBusyId === item.id,
+                        }}
+                        disabled={reminderBusyId === item.id}
+                        onPress={() => handleCancelNoteReminder(item.id)}
+                        style={({ pressed }) => [
+                          styles.reminderCancelBtn,
+                          reminderBusyId === item.id && styles.disabledControl,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <Text style={styles.reminderCancelBtnText}>
+                          Batalkan Pengingat
+                        </Text>
+                      </Pressable>
+                    </>
+                  ) : (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Jadwalkan pengingat 10 detik untuk ${item.title}`}
+                      accessibilityState={{
+                        disabled: reminderBusyId === item.id,
+                      }}
+                      disabled={reminderBusyId === item.id}
+                      onPress={() => handleScheduleNoteReminder(item)}
+                      style={({ pressed }) => [
+                        styles.reminderBtn,
+                        reminderBusyId === item.id && styles.disabledControl,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text style={styles.reminderBtnText}>
+                        Ingatkan 10 Detik
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
               </View>
             )}
           />
@@ -545,6 +700,55 @@ const styles = StyleSheet.create({
     color: KosTheme.colors.textMuted,
     fontSize: 14,
     lineHeight: 20,
+  },
+  noteReminderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 4,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: KosTheme.colors.border,
+  },
+  reminderStatusText: {
+    color: "#5EEAD4",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  reminderBtn: {
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: KosTheme.colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: "#64748B",
+    paddingHorizontal: 14,
+    borderRadius: KosTheme.radius.sm,
+  },
+  reminderBtnText: {
+    color: KosTheme.colors.text,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  reminderCancelBtn: {
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: KosTheme.colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: KosTheme.colors.danger,
+    paddingHorizontal: 14,
+    borderRadius: KosTheme.radius.sm,
+  },
+  reminderCancelBtnText: {
+    color: "#FCA5A5",
+    fontSize: 13,
+    fontWeight: "bold",
+  },
+  disabledControl: {
+    opacity: 0.5,
   },
   backButton: {
     alignSelf: "flex-start",
